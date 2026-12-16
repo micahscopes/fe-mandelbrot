@@ -12,14 +12,15 @@ not a finished or supported application.
 
 The main page runs Orbit. Drag to pan, pinch or scroll to zoom, and use
 Resolution to select the rendering size. Home restores the deep view.
-Overview shows the whole set. The shading button switches between escape
-and distance views. Copy the URL to share a view.
+Overview shows the whole set. Distance shading is the default. The shading
+button switches to escape time. Pan and zoom retain overlapping detail
+while the new view refines. Copy the URL to share a view.
 
 Orbit requires hardware WebGPU over HTTPS or localhost. Its camera,
 reference calculations and GPU programs use Fe. The browser adapter
 handles gestures, presentation and WebGPU calls. The release in
 `web/orbit` includes the page and two shaders loaded on demand.
-See the [renderer source and build notes](https://github.com/micahscopes/fe/tree/f7ac217dd8d882e553dec71d093a8004c43b678b/demos/orbit/perturb).
+See the [Fe renderer core and build notes](https://github.com/micahscopes/fe/tree/f7ac217dd8d882e553dec71d093a8004c43b678b/demos/orbit/perturb).
 The site builder verifies all three files against `web/orbit.sha256.json`.
 
 The earlier explorer remains at `classic.html`. Its saved `#v1:` and
