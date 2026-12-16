@@ -8,7 +8,7 @@ const base=process.env.BASE_URL||'https://micahscopes.github.io/fe-mandelbrot/';
 await stageSite(page, base);
 try{
  await page.addInitScript(()=>{const create=GPUDevice.prototype.createBuffer;GPUDevice.prototype.createBuffer=function(o){return create.call(this,{...o,usage:o.usage&GPUBufferUsage.STORAGE?o.usage|GPUBufferUsage.COPY_SRC:o.usage});};});
- await page.goto(new URL('index.html',base).href);
+ await page.goto(new URL('classic.html',base).href);
  await page.waitForFunction(()=>document.querySelector('fe-surface')?.state==='live',null,{timeout:60000});
  await page.evaluate(()=>{window.gpuErrors=[];document.querySelector('fe-surface')._gpu.device.addEventListener('uncapturederror',e=>gpuErrors.push(e.error.message));});
  const zoom=page.locator('fe-surface').locator('[part~="input-zoom"], [part~="input-camera.zoom"]');

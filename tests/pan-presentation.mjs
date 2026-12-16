@@ -23,7 +23,7 @@ try {
  const word=x=>new Uint32Array(new Float32Array([x]).buffer)[0].toString(16).padStart(8,'0');
  const camera=[-1.1723285913467407,-8.653259442326089e-9,1.6498233784400384e-16,1.0576053052462748e-24,.29582354426383972,-4.263839503693134e-9,-2.1798654948407476e-16,-3.7684836019798525e-24,3.89e-8,512,0],raw=camera.map(word);
  const hash='#v1:'+raw.slice(0,4).join('.')+':'+raw.slice(4,8).join('.')+':'+raw.slice(8).join(':');
- await page.goto(new URL('index.html?trace=1#v2:bf960edd.32e929c0.253e3631.17a3a810:3e977631.311a4ce5.2295b737.9564a000:33271301:44e22000:3f800000:3f800000:00000000',base).href);
+ await page.goto(new URL('classic.html?trace=1#v2:bf960edd.32e929c0.253e3631.17a3a810:3e977631.311a4ce5.2295b737.9564a000:33271301:44e22000:3f800000:3f800000:00000000',base).href);
  await page.waitForFunction(()=>document.querySelector('fe-surface')?.state==='live',null,{timeout:180000});
  async function snapshot(){return page.evaluate(async()=>{
   const s=document.querySelector('fe-surface'),g=s._gpu,d=g.device;

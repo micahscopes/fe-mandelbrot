@@ -4,10 +4,29 @@ A Mandelbrot explorer written in Fe, drawn with WebGPU. It is an experiment,
 not a finished or supported application.
 
 **[Explore](https://micahscopes.github.io/fe-mandelbrot/)** ·
+**[Classic explorer](https://micahscopes.github.io/fe-mandelbrot/classic.html)** ·
 **[Color lab](https://micahscopes.github.io/fe-mandelbrot/colors/)** ·
-**[Fe source](https://micahscopes.github.io/fe-mandelbrot/viewer/index.html)**
+**[Classic Fe source](https://micahscopes.github.io/fe-mandelbrot/viewer/index.html)**
 
-## Status and limits
+## Orbit
+
+The main page runs Orbit. Drag to pan, pinch or scroll to zoom, and use
+Resolution to select the rendering size. Home restores the deep view.
+Overview shows the whole set. The shading button switches between escape
+and distance views. Copy the URL to share a view.
+
+Orbit requires hardware WebGPU over HTTPS or localhost. Its camera,
+reference calculations and GPU programs use Fe. The browser adapter
+handles gestures, presentation and WebGPU calls. The release in
+`web/orbit` includes the page and two shaders loaded on demand.
+See the [renderer source and build notes](https://github.com/micahscopes/fe/tree/f7ac217dd8d882e553dec71d093a8004c43b678b/demos/orbit/perturb).
+The site builder verifies all three files against `web/orbit.sha256.json`.
+
+The earlier explorer remains at `classic.html`. Its saved `#v1:` and
+`#v2:` links open there automatically. The color lab, source viewer,
+toolchain and numerical tests below cover that earlier implementation.
+
+## Classic explorer status and limits
 
 - The demo is built with experimental prototype branches of the Fe compiler
   and Sonatina (see [Toolchain](#toolchain)). Those branches are not released,
@@ -20,7 +39,7 @@ not a finished or supported application.
 - The numerics are limited: the reference orbit uses 91 fractional bits and
   accuracy at every accepted zoom depth is not established.
 
-## Use
+## Using the classic explorer
 
 Drag with one or two fingers to pan. Pinch or scroll to zoom. The slider spans
 the supported zoom range. Settings holds the remaining controls. The URL keeps
@@ -108,6 +127,7 @@ The browser tests need a WebGPU browser and `playwright-core`. Set
 results say nothing about a physical phone.
 
 ```sh
+node tests/orbit-site.mjs dist
 BASE_URL=http://localhost:8000/ node tests/smoke.mjs
 node tests/pan-presentation.mjs
 node tests/refinement-preview.mjs

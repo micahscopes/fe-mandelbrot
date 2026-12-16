@@ -160,7 +160,7 @@ async function measureColdViewOnset(viewSpec) {
       };
     }, viewSpec);
 
-    await page.goto(new URL('index.html', base).href);
+    await page.goto(new URL('classic.html', base).href);
     await page.waitForFunction(
       () => onsetSamples.some(s => s.activeValid === 1 && s.previewCompleted === 1),
       null,
@@ -231,7 +231,7 @@ async function measureTransitionsAndPhaseSeparatedDrag() {
         });
       };
     });
-    await page.goto(new URL('index.html', base).href);
+    await page.goto(new URL('classic.html', base).href);
     await page.waitForFunction(() => document.querySelector('fe-surface')?.state === 'live', null, {timeout: 60000});
 
     // Wait for initial view to publish both initial cache (cache[2]) and full snapshot (cache[1])

@@ -31,6 +31,34 @@ def viewer_sources(artifacts, out, info):
     index.write_text(index.read_text().replace('href="source/',f'href="{identity}/source/'))
 
 
+def install_orbit(out):
+    # Preserve the exported bytes and pin both lazy shader imports together.
+    source = ROOT/'web/orbit'
+    hashes = json.loads((ROOT/'web/orbit.sha256.json').read_text())
+    files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in source.iterdir()}
+    if files != hashes:
+        raise ValueError('Orbit bundle does not match web/orbit.sha256.json')
+    html = (source/'index.html').read_text()
+    for name, digest in hashes.items():
+        if name == 'index.html':
+            continue
+        if not name.endswith('-'+digest[:16]+'.wgsl') or name not in html:
+            raise ValueError('Unexpected shader asset '+name)
+        shutil.copy2(source/name, out/name)
+    # Bookmarks made by the original viewer use a different camera codec.
+    # Redirect before the Orbit module can replace the fragment.
+    redirect = """<script>
+if (/^#v[12]:/.test(location.hash)) {
+    location.replace('classic.html' + location.search + location.hash)
+}
+</script>
+"""
+    marker = '<script type="module">'
+    if html.count(marker) != 1:
+        raise ValueError('Expected a single Orbit entry point')
+    (out/'index.html').write_text(html.replace(marker, redirect+marker))
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--out',required=True);parser.add_argument('--artifacts',default=str(ROOT/'artifacts'));args=parser.parse_args()
     artifacts=Path(args.artifacts).resolve();info=json.loads((artifacts/'build-info.json').read_text())
@@ -44,7 +72,8 @@ if __name__=='__main__':
     style_version=hashlib.sha256(style.read_bytes()).hexdigest()[:16]
     index=(ROOT/'web/index.html').read_text().replace('renderer/',renderer+'/')
     index=index.replace('href="style.css"',f'href="style.css?v={style_version}"')
-    (out/'index.html').write_text(index)
+    (out/'classic.html').write_text(index)
+    install_orbit(out)
     profile=(ROOT/'web/profile.html').read_text().replace('renderer/',renderer+'/').replace('href="style.css"',f'href="style.css?v={style_version}"')
     (out/'profile.html').write_text(profile)
     shutil.copy2(ROOT/'web/profile-hook.js',out/'profile-hook.js')

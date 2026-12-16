@@ -35,7 +35,7 @@ try{
  });
  const restoredCamera=[-0.5,0,0,-0,0,0,0,-0,0.5,1024];
  const restoredHash=fragment(restoredCamera,-0);
- await page.goto(new URL('index.html?keep=this'+restoredHash,base).href);
+ await page.goto(new URL('classic.html?keep=this'+restoredHash,base).href);
  await page.waitForFunction(()=>document.querySelector('fe-surface')?.state==='live',null,{timeout:90000});
  let actual=await snapshot();
  assert.deepEqual(actual.state.slice(0,10).map(bits),restoredCamera.map(bits));

@@ -9,7 +9,7 @@ await stageSite(page, base);
 try{
  await page.addInitScript(()=>{window.componentErrors=[];addEventListener('fe-error',e=>componentErrors.push(String(e.detail)),true);});
  await page.goto(new URL('viewer/index.html',base).href);
- for(const route of ['index.html','colors/index.html']){
+ for(const route of ['classic.html','colors/index.html']){
   const result=await page.evaluate(async url=>{const r=await fetch(url);return {status:r.status,text:await r.text()};},new URL(route,base).href);assert.equal(result.status,200);
   assert.match(result.text,/href="(?:\.\.\/)?viewer\/index.html"/);
  }

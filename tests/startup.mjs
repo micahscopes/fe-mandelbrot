@@ -34,7 +34,7 @@ try{
    };
   }
  });
- await page.goto(new URL('index.html',base).href);
+ await page.goto(new URL('classic.html',base).href);
  if(process.env.HOLD_GPU_PIPELINE){await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('Preparing GPU pipeline 1/18: initialize_order'),null,{timeout:60000});await page.waitForFunction(()=>startupPipelines===1);}
  else await page.waitForFunction(()=>['live','error'].includes(document.querySelector('fe-surface')?.state),null,{timeout:60000});
  let receipt;
