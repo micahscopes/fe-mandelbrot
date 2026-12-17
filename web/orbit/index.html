@@ -1056,11 +1056,67 @@ function retain(ms){
     const fade=old.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'cubic-bezier(.333333,0,.666667,1)',fill:'forwards'})
     fade.finished.then(()=>old.remove(),()=>old.remove())
 }
-// Only a replacement preview needs softening. Never rasterize a moving
-// full-resolution plane through a CSS filter on every contact update.
-function revealPreview(){
-    if(!reduced.matches)canvas.animate([{filter:'blur(2px)'},{filter:'blur(0px)'}],
-        {duration:550,easing:'ease-out'})
+// Four bilinear diagonal taps at ±(r + 1/2) in each axis factor into
+// two 1-D averages. Clamp at the edge so opaque previews stay opaque.
+function kawase(pixels,n,r){
+    const temp=new Uint8ClampedArray(pixels.length)
+    function axis(src,dst,step){
+        for(let k=0;k<n;k++){
+            const a=Math.max(0,k-r-1),b=Math.max(0,k-r)
+            const c=Math.min(n-1,k+r),d=Math.min(n-1,k+r+1)
+            for(let j=0;j<n;j++){
+                const base=4*j*(n/step)
+                for(let channel=0;channel<4;channel++){
+                    const i=base+channel
+                    dst[i+4*k*step]=(src[i+4*a*step]+src[i+4*b*step]+src[i+4*c*step]+src[i+4*d*step]+2)>>2
+                }
+            }
+        }
+    }
+    axis(pixels,temp,1)
+    axis(temp,pixels,n)
+}
+// Subtract the four-neighbour mean on a torus to suppress low
+// frequencies. Different phases of this small tile give a quiet shimmer.
+function grainTile(){
+    const white=Uint8Array.from({length:4096},()=>Math.random()*256)
+    const at=(x,y)=>white[(x&63)+64*(y&63)]
+    return Int8Array.from(white,(v,i)=>{
+        const x=i&63,y=i>>6
+        return Math.round((4*v-at(x-1,y)-at(x+1,y)-at(x,y-1)-at(x,y+1))/64)
+    })
+}
+// A transient veil only. Never feed softened pixels back into seed(),
+// the repair buffer or the next camera. Keep projected detail visible.
+function revealPreview(source,overlap){
+    if(reduced.matches)return
+    const n=source.width
+    const veil=document.createElement('canvas')
+    veil.width=veil.height=n
+    veil.style.cssText='position:absolute;inset:0;pointer-events:none'
+    veil.setAttribute('aria-hidden','true')
+    veil.dataset.preview='kawase'
+    const paint=veil.getContext('2d')
+    paint.drawImage(source,0,0)
+    const soft=paint.getImageData(0,0,n,n).data
+    kawase(soft,n,0)
+    if(n>=192)kawase(soft,n,1)
+    const frame=paint.createImageData(n,n),noise=grainTile()
+    function shimmer(phase){
+        if(!veil.isConnected)return
+        for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i+=4){
+            const delta=noise[((x+23*phase)&63)+64*((y+37*phase)&63)]
+            for(let c=0;c<3;c++)frame.data[i+c]=soft[i+c]+delta
+            frame.data[i+3]=255
+        }
+        paint.putImageData(frame,0,0)
+        if(overlap)paint.clearRect(n*overlap.x,n*overlap.y,n*overlap.w,n*overlap.h)
+        if(phase<8)setTimeout(()=>shimmer(phase+1),65)
+    }
+    plane.insertBefore(veil,canvas.nextSibling)
+    shimmer(0)
+    const fade=veil.animate([{opacity:1},{opacity:0}],{duration:620,easing:'ease-out'})
+    fade.finished.then(()=>veil.remove(),()=>veil.remove())
 }
 // The last painted camera owns only its visible rectangle. The rest
 // of the square may still contain pixels from a different camera.
@@ -1260,13 +1316,14 @@ async function draw(){
                             coarse.width=coarse.height=side
                             coarse.getContext('2d').putImageData(preview,0,0)
                             image=seed(target,coarse)
+                            revealPreview(coarse,projected())
                             words=new Uint32Array(image.data.buffer)
                             if(canvas.width!==target)canvas.width=canvas.height=target
                             ctx.putImageData(image,0,0)
                         }else{
                             canvas.width=canvas.height=side
                             ctx.putImageData(preview,0,0)
-                            revealPreview()
+                            revealPreview(canvas)
                         }
                     }else{
                         if(!image){
@@ -1350,6 +1407,7 @@ function visit(next,write){
     if(next===preset&&homeImage){
         canvas.width=canvas.height=256
         ctx.drawImage(homeImage,0,0)
+        revealPreview(canvas)
         displayed=preset
     }
     select(requested)
@@ -1378,6 +1436,7 @@ try{
         if(!closed&&img.naturalWidth===256){
             canvas.width=canvas.height=256
             ctx.drawImage(img,0,0)
+            revealPreview(canvas)
             homeImage=img
             displayed=preset
             canvas.dataset.preview='256'
